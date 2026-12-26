@@ -1,0 +1,34 @@
+{
+ "id": "./",
+ "name": "ห้องว่างจ้า! Vacancy Lane",
+ "short_name": "ห้องว่างจ้า!",
+ "description": "A cosy landlord game in Thai-style sky towns",
+ "lang": "th",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#a8dcea",
+ "theme_color": "#a8dcea",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
