@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>คาราโอเกะ</title>
+<meta name="description" content="คาราโอเกะ ใช้มือถือเป็นไมค์ร้องออกลำโพง พร้อมเพลงจาก YouTube">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{--bg:#8e1437;--deep:#5f0b24;--ink:#fff4ea;--soft:#ffd3cf;--on:#ffd23f;--dark:#2b0510}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip}
+h1,h2,.say,.btn{font-family:Mitr,Thonburi,sans-serif;font-weight:500}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.3;margin-bottom:12px}
+.w{max-width:520px;margin:auto;padding:24px 20px}.band{background:var(--deep)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--on);outline-offset:3px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{text-align:center;padding-block:20px 22px}
+h1{font-size:clamp(28px,8vw,36px);line-height:1.2}
+#mic{display:block;position:relative;width:min(54vw,216px);margin:12px auto 6px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#mic svg{display:block;width:100%;height:auto;position:relative;overflow:visible}
+#ring{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;background:var(--deep);transform:scale(.8)}
+.on #ring{background:var(--on)}
+.say{font-size:22px;line-height:1.35;min-height:1.35em}
+#note{color:var(--soft);min-height:1.55em}
+</style>
+<main class="w top" id="app">
+  <h1>คาราโอเกะ</h1>
+  <button id="mic" type="button" aria-pressed="false" aria-label="เปิดหรือปิดไมค์">
+    <span id="ring"></span>
+    <svg viewBox="0 0 270 330" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f1f3"/><stop offset="1" stop-color="#a48c98"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#54122a"/><stop offset="1" stop-color="#22040d"/></linearGradient>
+        <pattern id="mesh" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H13M0 0V13" stroke="#5d3f4c" stroke-width="2.4" opacity=".55"/></pattern>
+        <clipPath id="ball"><circle cx="135" cy="135" r="98"/></clipPath>
+      </defs>
+      <path d="M92 226h86l-15 104h-56z" fill="url(#g2)"/>
+      <path d="M100 226h16l3 104h-10z" fill="#8a3a55" opacity=".6"/>
+      <circle cx="135" cy="135" r="98" fill="url(#g1)"/>
+      <circle cx="135" cy="135" r="98" fill="url(#mesh)"/>
+      <g clip-path="url(#ball)"><circle cx="100" cy="98" r="118" fill="none" stroke="#3a0a1a" stroke-width="46" opacity=".2"/></g>
+      <path d="M36 122h198v26H36z" fill="#d9ccd2"/><path d="M36 140h198v8H36z" fill="#8b727e"/>
+      <path d="M84 216h102l-6 20H90z" fill="#d9ccd2"/><path d="M87 228h96l-3 8H90z" fill="#8b727e"/>
+      <path d="M72 84a80 80 0 0 1 40-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <p class="say" id="say" role="status">แตะไมค์เพื่อเปิด</p>
+  <p id="note">ต่อลำโพงบลูทูธก่อน แล้วยืนห่างลำโพงสัก 2 เมตร</p>
+</main>
+
+
+<style>
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:0;border-radius:24px;background:var(--ink);color:var(--dark);font-size:17px;line-height:1.3;cursor:pointer;touch-action:manipulation}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+#file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#file:focus-visible+.btn{outline:3px solid var(--on);outline-offset:3px}
+#name{font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.row #play{flex:1 1 100%;background:var(--on)}.row .alt{flex:1}
+.time{display:flex;justify-content:space-between;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:-6px}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--track)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--ink);border:0}
+input:disabled{opacity:.4}.band{--track:var(--bg)}.mix{--track:var(--deep)}
+#err{color:var(--on);margin-top:10px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+#link{flex:1 1 180px;height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--ink);color:var(--dark);font:inherit}
+#link::placeholder{color:#8a5f68}
+form .btn{background:var(--on)}
+#tube{margin-top:14px}
+#tube iframe,#tube>div{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#000}
+</style>
+<section class="band song"><div class="w">
+  <h2>เพลง</h2>
+  <p id="hint">ใน YouTube กดแชร์ เลือกคัดลอกลิงก์ แล้ววางตรงนี้</p>
+  <form id="yt"><input id="link" type="text" inputmode="url" placeholder="ลิงก์ YouTube" aria-label="ลิงก์ YouTube" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">เปิดคลิป</button></form>
+  <div id="tube" hidden></div>
+  <div id="deck" hidden>
+    <p id="name"></p>
+    <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="ตำแหน่งเพลง" autocomplete="off">
+    <div class="time"><span id="now">0:00</span><span id="len">0:00</span></div>
+  </div>
+  <div class="row">
+    <button id="play" class="btn" type="button" hidden>เล่นเพลง</button>
+    <button id="again" class="btn alt" type="button" hidden>เริ่มใหม่</button>
+    <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov"><label for="file" id="pick" class="btn alt">ใช้ไฟล์ในเครื่องแทน</label>
+  </div>
+  <p id="err" role="alert" hidden></p>
+</div></section>
+
+<style>
+#musn{color:var(--soft);font-size:15px;margin-bottom:12px}
+.mix label b{display:flex;justify-content:space-between;font-weight:600}
+.sw{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer}
+.sw span{flex:1}.sw small{display:block;font-size:15px;color:var(--soft)}
+.sw input{-webkit-appearance:none;appearance:none;flex:none;width:60px;height:36px;margin:0;border-radius:18px;background:var(--deep);position:relative;cursor:pointer}
+.sw input::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw input:checked{background:var(--on)}.sw input:checked::after{transform:translateX(24px);background:var(--dark)}
+</style>
+<section class="w mix">
+  <h2>ปรับเสียง</h2>
+  <label for="vol"><b><span>เสียงร้อง</span><span id="volv">35%</span></b></label><input id="vol" type="range" min="0" max="100" value="35" autocomplete="off">
+  <div id="musb" hidden><label for="mus"><b><span>เสียงเพลง</span><span id="musv">60%</span></b></label><input id="mus" type="range" min="0" max="100" value="60" autocomplete="off"></div>
+  <p id="musn" hidden>เพลงดังไปหรือเบาไป ปรับที่ปุ่มเสียงข้างเครื่อง แล้วเลื่อนเสียงร้องให้พอดีกับเพลง</p>
+  <label for="eko"><b><span>เสียงก้อง</span><span id="ekov">35%</span></b></label><input id="eko" type="range" min="0" max="100" value="35" autocomplete="off">
+  <label class="sw" for="auto"><span><b>ดันเสียงร้องให้สู้เพลง</b><small>ร้องเบาเร่งให้ ร้องดังลดให้</small></span><input id="auto" type="checkbox" checked autocomplete="off"></label>
+  <label class="sw" for="anti"><span><b>ลดเสียงหอนอัตโนมัติ</b><small id="hits">จับเสียงหอนแล้วตัดเฉพาะเสียงนั้น</small></span><input id="anti" type="checkbox" checked autocomplete="off"></label>
+</section>
+
+<style>
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px}
+dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.tips p{margin:0 0 12px}.tips{padding-top:0}
+</style>
+<section class="band"><div class="w"><dl>
+  <dt>ไมค์ที่ใช้อยู่</dt><dd id="who">ยังไม่เปิด</dd>
+  <dt>คุณภาพเสียง</dt><dd id="qual">ยังไม่เปิด</dd>
+</dl></div></section>
+<style>
+.fix p{margin-bottom:10px}.fix .row{margin:0 0 14px}
+.fix .btn{flex:1 1 90px;padding-inline:10px}
+.fix .btn[aria-pressed=true]{background:var(--on);color:var(--dark);box-shadow:none}
+#in{font-weight:600}
+</style>
+<section class="w fix">
+  <h2>ถ้าไม่ได้ยินเสียง</h2>
+  <p>เสียงเข้าไมค์: <span id="in">ยังไม่เปิดไมค์</span></p>
+  <div class="row"><button id="beep" class="btn" type="button">ส่งเสียงติ๊ดออกลำโพง</button></div>
+  <p>เปิดไมค์ไว้ แล้วลองทีละแบบ</p>
+  <div class="row" id="modes"><button class="btn alt" type="button" aria-pressed="false">แบบ 1</button><button class="btn alt" type="button" aria-pressed="false">แบบ 2</button><button class="btn alt" type="button" aria-pressed="true">แบบ 3</button></div>
+</section>
+<section class="w tips">
+  <h2>ถ้ามีปัญหา</h2>
+  <p><b>เปิดไมค์ไม่ได้:</b> เปิดหน้านี้ใน Safari โดยตรง ไม่ใช่จากในแอปอื่นอย่าง LINE แล้วกดอนุญาตไมค์</p>
+  <p><b>ยังหอนอยู่:</b> ลดเสียงร้องหรือเสียงก้อง แล้วถอยห่างลำโพง ถ้าหอนดังให้แตะไมค์เพื่อปิดทันที</p>
+  <p><b>คลิปขึ้นว่าเล่นไม่ได้:</b> เจ้าของคลิปบางรายไม่ให้เปิดนอก YouTube ลองคลิปคาราโอเกะของช่องอื่น</p>
+  <p><b>เสียงร้องตามหลังเพลง:</b> เป็นดีเลย์ของบลูทูธ ต่อสาย AUX เข้าลำโพงแทนจะหายเกือบหมด</p>
+  <p><b>เสียงเงียบไป:</b> อย่าล็อกจอหรือสลับแอประหว่างร้อง</p>
+</section>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const app = $('app'), ring = $('ring');
+  const IDLE = 'ยังไม่เปิด';
+  let ctx = null, g = null;           // audio context and its nodes
+  let stream = null, lock = null;     // microphone
+  let url = '', song = null;          // song from a file
+  let tube = null, clip = '';         // song from YouTube
+  // Ways to send the sound out: 1 straight, 2 through an audio player,
+  // 3 as 2 with the phone's voice-call processing on.
+  let mode = 3, spk = null;
+  let busy = false, stuck = false, noteTimer = 0;
+
+  const say = (a, b) => { clearTimeout(noteTimer); $('say').textContent = a; $('note').textContent = b; };
+  const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
+  const clock = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  // Slider position (0-100) to gain. Squared, so the quiet end is easy to set.
+  const amount = { vol: v => (v / 100) ** 2 * 4, mus: v => (v / 100) ** 2, eko: v => (v / 100) ** 1.5 };
+  const want = id => amount[id](+$(id).value);
+
+  /* ---------- sound graph ----------
+     mic > low cut > 8 notches > duck > lift > voice level > limiter > speaker
+                                             \> echo + room > limiter
+     song > music level > limiter                                        */
+  function boot() {
+    const at = song ? song.currentTime : 0, going = !!song && !song.paused && !song.ended;
+    dropSong();
+    if (ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); }
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    const gainOf = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
+    const filter = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
+
+    const out = ctx.createDynamicsCompressor(); // limiter: stops clipping and caps sudden howling
+    out.threshold.value = -3; out.knee.value = 0; out.ratio.value = 20; out.attack.value = 0.002; out.release.value = 0.12;
+    if (spk) { spk.pause(); spk.srcObject = null; spk = null; }
+    if (stream && mode > 1) {
+      const d = ctx.createMediaStreamDestination(); out.connect(d);
+      spk = new Audio(); spk.playsInline = true; spk.srcObject = d.stream; spk.play().catch(() => {});
+    } else out.connect(ctx.destination);
+
+    const inlet = filter('highpass', 100, 0.7), duck = gainOf(1), lift = gainOf(1), voice = gainOf(want('vol')), music = gainOf(want('mus'));
+    const notches = Array.from({ length: 8 }, () => { const n = filter('peaking', 1000, 10); n.gain.value = 0; return n; });
+    let tail = inlet;
+    for (const n of notches) { tail.connect(n); tail = n; }
+    tail.connect(duck).connect(lift).connect(voice).connect(out);
+    music.connect(out);
+
+    const wet = gainOf(want('eko')), delay = ctx.createDelay(1), soft = filter('lowpass', 3500, 0.5), back = gainOf(0.36), echo = gainOf(0.55), room = ctx.createConvolver(), hall = gainOf(0.9);
+    delay.delayTime.value = 0.17;
+    room.buffer = roomSound(1.6);
+    voice.connect(wet);
+    wet.connect(delay); delay.connect(soft); soft.connect(back).connect(delay); soft.connect(echo).connect(out);
+    wet.connect(room).connect(hall).connect(out);
+
+    const ear = ctx.createAnalyser(); ear.fftSize = 4096; ear.smoothingTimeConstant = 0; tail.connect(ear);
+    const meter = ctx.createAnalyser(); meter.fftSize = 512; voice.connect(meter);
+    g = { out, lift, up: 1, most: 2.5, inlet, notches, duck, voice, music, wet, ear, meter, spec: new Float32Array(ear.frequencyBinCount), wave: new Float32Array(512), used: 0, count: 0, cap: 1, hot: 0, run: new Float32Array(70), base: new Float32Array(70) };
+
+    if (stream) ctx.createMediaStreamSource(stream).connect(inlet);
+    if (url) loadSong(at, going);
+    ctx.onstatechange = live;
+  }
+  function roomSound(sec) { // a small hall: noise that fades out and loses its highs
+    const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c); let y = 0;
+      for (let i = 0; i < n; i++) { const t = i / n; y += (Math.random() * 2 - 1 - y) * (0.6 - 0.45 * t); d[i] = i < ctx.sampleRate * 0.012 ? 0 : y * (1 - t) ** 3; }
+    }
+    return b;
+  }
+  const wake = () => Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]);
+
+  /* ---------- song ---------- */
+  function dropSong() {
+    if (!song) return;
+    song.onplay = song.onpause = song.onended = song.onerror = song.ontimeupdate = song.onloadedmetadata = null;
+    song.pause(); song.removeAttribute('src'); song.load(); song = null;
+  }
+  function loadSong(at, going) {
+    dropSong();
+    song = new Audio();
+    song.preload = 'auto'; song.playsInline = true;
+    song.onloadedmetadata = () => { $('seek').max = isFinite(song.duration) ? song.duration : 1; $('len').textContent = clock(isFinite(song.duration) ? song.duration : 0); if (at) song.currentTime = at; times(); };
+    song.onplay = song.onpause = song.onended = () => { $('play').textContent = song.paused || song.ended ? 'เล่นเพลง' : 'หยุดเพลง'; times(); };
+    song.ontimeupdate = times;
+    song.onerror = () => oops('เปิดไฟล์นี้ไม่ได้ ลองไฟล์ mp3, m4a, wav หรือ mp4');
+    song.src = url;
+    ctx.createMediaElementSource(song).connect(g.music);
+    if (going) song.play().catch(() => {});
+    else $('play').textContent = 'เล่นเพลง';
+  }
+  function times() { if (!song) return; $('now').textContent = clock(song.currentTime); if (document.activeElement !== $('seek') || !song.paused) $('seek').value = song.currentTime; }
+  const oops = t => { $('err').textContent = t; $('err').hidden = !t; };
+
+  $('file').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    oops('');
+    dropSong();
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(f);
+    $('name').textContent = f.name.replace(/\.[^.]+$/, '');
+    dropTube();
+    $('deck').hidden = $('play').hidden = $('again').hidden = $('musb').hidden = false;
+    $('pick').textContent = 'เปลี่ยนไฟล์';
+    $('seek').value = 0; $('now').textContent = $('len').textContent = '0:00';
+    if (ctx) loadSong(0, false); else boot();
+    e.target.value = '';
+  });
+  $('play').addEventListener('click', () => {
+    if (!song) return;
+    if (!stream) session('playback');
+    ctx.resume().catch(() => {});
+    if (song.paused || song.ended) song.play().catch(e => { if (e.name !== 'AbortError') oops('เล่นเพลงไม่ได้ ลองกดอีกครั้ง'); }); else song.pause();
+  });
+  $('again').addEventListener('click', () => { if (song) { song.currentTime = 0; times(); } });
+  $('seek').addEventListener('input', e => { if (song) { song.currentTime = +e.target.value; $('now').textContent = clock(song.currentTime); } });
+
+  /* ---------- YouTube ----------
+     The clip plays in YouTube's own player, so its sound does not pass through
+     this page: no echo on the music, and iPhone does not let us set its level. */
+  const canLevel = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+  const idOf = t => (t.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed|v)\/)([\w-]{11})(?![\w-])/) || t.trim().match(/^([\w-]{11})$/) || [])[1];
+  let api = null;
+  const loadApi = () => api ||= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    window.onYouTubeIframeAPIReady = () => ok(window.YT);
+    s.onerror = () => { api = null; s.remove(); no(); };
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.append(s);
+  });
+  const tubeLevel = () => { if (canLevel && tube?.setVolume) tube.setVolume(+$('mus').value); };
+  function dropTube() {
+    if (tube) { try { tube.destroy(); } catch (e) {} }
+    tube = null; clip = '';
+    $('tube').replaceChildren(); $('tube').hidden = true;
+    $('musb').hidden = $('musn').hidden = true;
+  }
+  $('yt').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = idOf($('link').value);
+    if (!id) { oops('ลิงก์นี้ไม่ใช่คลิป YouTube ลองคัดลอกจากปุ่มแชร์ของคลิปอีกครั้ง'); return; }
+    oops(''); $('link').blur();
+    let YT;
+    try { YT = await loadApi(); } catch (e) { oops('เชื่อมต่อ YouTube ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); return; }
+    if (url) { // leave the file song
+      dropSong(); URL.revokeObjectURL(url); url = '';
+      $('deck').hidden = $('play').hidden = $('again').hidden = true; $('pick').textContent = 'ใช้ไฟล์ในเครื่องแทน';
+    }
+    dropTube();
+    clip = id;
+    const spot = document.createElement('div');
+    $('tube').append(spot); $('tube').hidden = false;
+    $('musb').hidden = !canLevel; $('musn').hidden = canLevel;
+    tube = new YT.Player(spot, {
+      videoId: id, width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => { tubeLevel(); $('link').value = ''; },
+        onError: e => oops({ 2: 'ลิงก์คลิปไม่ถูกต้อง', 100: 'คลิปนี้ถูกลบหรือเป็นส่วนตัว', 101: 'เจ้าของคลิปไม่ให้เปิดนอก YouTube ลองคลิปอื่น', 150: 'เจ้าของคลิปไม่ให้เปิดนอก YouTube ลองคลิปอื่น' }[e.data] || 'YouTube เล่นคลิปนี้ไม่ได้ (' + e.data + ')'),
+      },
+    });
+  });
+
+  /* ---------- microphone ---------- */
+  function live() {
+    if (!stream || !ctx) return;
+    stuck = ctx.state !== 'running' || stream.getAudioTracks()[0].muted;
+    if (stuck) say('เสียงหยุดชั่วคราว', 'แตะไมค์เพื่อเปิดต่อ');
+    else say('ไมค์เปิดอยู่ ร้องได้เลย', 'แตะไมค์อีกครั้งเพื่อปิด');
+  }
+  function release() {
+    if (stream) for (const t of stream.getTracks()) { t.onended = t.onmute = t.onunmute = null; t.stop(); }
+    if (spk) { spk.pause(); spk.srcObject = null; spk = null; }
+    if (lock) lock.release().catch(() => {});
+    stream = lock = null; stuck = false;
+    app.classList.remove('on');
+    $('mic').setAttribute('aria-pressed', 'false');
+    ring.style.transform = '';
+    $('who').textContent = $('qual').textContent = IDLE;
+    $('hits').textContent = 'จับเสียงหอนแล้วตัดเฉพาะเสียงนั้น';
+  }
+  function stop(a = 'ปิดไมค์แล้ว', b = 'แตะไมค์เพื่อเปิดอีกครั้ง') {
+    release();
+    session(url || clip ? 'playback' : 'auto');
+    // Rebuild without the mic: the phone may change sound quality when the mic closes.
+    if (url) { boot(); ctx.resume().catch(() => {}); }
+    else if (ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); ctx = g = null; }
+    say(a, b);
+  }
+  async function start() {
+    if (!navigator.mediaDevices?.getUserMedia) { say('หน้านี้ใช้ไมค์ไม่ได้', 'ลองเปิดลิงก์นี้ใน Safari แทน'); return; }
+    say('กำลังขอใช้ไมค์', 'ถ้ามีหน้าต่างถาม ให้กดอนุญาต');
+    session('play-and-record');
+    try {
+      // Voice-call processing off: it adds delay and thins out singing.
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: mode === 3, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      session(url || clip ? 'playback' : 'auto');
+      say(...({
+        NotAllowedError: ['ยังไม่ได้สิทธิ์ใช้ไมค์', 'ถ้าเพิ่งกดอนุญาต ให้แตะไมค์อีกครั้ง ถ้ายังไม่ได้ ให้เปิดลิงก์นี้ใน Safari'],
+        NotFoundError: ['ไม่พบไมค์', 'ลองปิดบลูทูธแล้วต่อใหม่'],
+      }[e.name] || ['เปิดไมค์ไม่สำเร็จ', 'ปิดแอปอื่นที่ใช้ไมค์อยู่ แล้วลองใหม่ (' + e.name + ')']));
+      return;
+    }
+    session('play-and-record'); // again after capture starts, to nudge the route to the speaker
+    boot();
+    await wake();
+    if (!stream) return;
+    const track = stream.getAudioTracks()[0];
+    track.onended = () => stop('ไมค์หลุด', 'แตะไมค์เพื่อเปิดใหม่');
+    track.onmute = track.onunmute = live;
+    app.classList.add('on');
+    $('mic').setAttribute('aria-pressed', 'true');
+    live();
+    const hz = Math.min(ctx.sampleRate, track.getSettings?.().sampleRate || Infinity);
+    $('who').textContent = track.label || 'ไม่ทราบชื่อ';
+    $('qual').textContent = (hz >= 32000 ? 'ปกติ' : 'แบบคุยโทรศัพท์') + ' (' + Math.round(hz / 100) / 10 + ' kHz)';
+    try { const l = await navigator.wakeLock?.request('screen'); if (stream) lock = l || null; else l?.release(); } catch (e) {}
+  }
+  $('mic').addEventListener('click', async () => {
+    if (busy) return;
+    if (stream && !stuck) { stop(); return; }
+    busy = true;
+    if (stream) release();
+    try { await start(); } catch (e) { stop('เปิดเสียงไม่สำเร็จ', 'ลองใหม่อีกครั้ง (' + e.name + ')'); }
+    busy = false;
+  });
+
+  /* ---------- finding a silent speaker ---------- */
+  [...$('modes').children].forEach((b, i) => b.addEventListener('click', async () => {
+    if (busy) return;
+    mode = i + 1;
+    for (const x of $('modes').children) x.setAttribute('aria-pressed', String(x === b));
+    if (!stream) return;
+    busy = true; release();
+    try { await start(); } catch (e) { stop('เปิดเสียงไม่สำเร็จ', 'ลองใหม่อีกครั้ง (' + e.name + ')'); }
+    busy = false;
+  }));
+  $('beep').addEventListener('click', () => {
+    if (!ctx) { session('playback'); boot(); }
+    ctx.resume().catch(() => {});
+    const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime + 0.05;
+    o.frequency.value = 880; v.gain.value = 0;
+    for (const s of [0, 0.35, 0.7]) { v.gain.setTargetAtTime(0.3, t + s, 0.01); v.gain.setTargetAtTime(0, t + s + 0.2, 0.01); }
+    o.connect(v).connect(g.out); o.start(t); o.stop(t + 1.2);
+  });
+  const heard = new Float32Array(4096); let high = 0;
+  setInterval(() => {
+    if (!stream || !g) { $('in').textContent = 'ยังไม่เปิดไมค์'; high = 0; return; }
+    g.ear.getFloatTimeDomainData(heard);
+    steady();
+    high *= 0.8;
+    for (const x of heard) high = Math.max(high, Math.abs(x));
+    $('in').textContent = high < 0.0005 ? 'ไม่มีเลย' : (high * 100).toFixed(1) + '%';
+  }, 150);
+
+  /* ---------- steady voice ----------
+     Brings quiet singing up and loud singing down, slowly, towards one level.
+     Holds still in the gaps, so it never turns up an empty room. */
+  function steady() {
+    let sum = 0;
+    for (const x of heard) sum += x * x;
+    const rms = Math.sqrt(sum / heard.length);
+    if (!$('auto').checked) g.up = 1;
+    else if (rms > 0.008) {
+      const goal = Math.min(g.most, Math.max(0.5, 0.1 / rms));
+      g.up += (goal - g.up) * (goal < g.up ? 0.35 : 0.06);
+    }
+    g.lift.gain.setTargetAtTime(g.up, ctx.currentTime, 0.1);
+  }
+
+  /* ---------- levels ---------- */
+  for (const [id, node] of [['vol', 'voice'], ['mus', 'music'], ['eko', 'wet']])
+    $(id).addEventListener('input', () => { $(id + 'v').textContent = $(id).value + '%'; if (id === 'mus') tubeLevel(); if (!g) return; g[node].gain.setTargetAtTime(want(id), ctx.currentTime, 0.02); if (id === 'vol') fresh(); });
+  function fresh() { g.cap = 1; g.hot = 0; g.duck.gain.cancelScheduledValues(0); g.duck.gain.setTargetAtTime(1, ctx.currentTime, 0.05); }
+  $('anti').addEventListener('change', () => {
+    if (g && !$('anti').checked) { for (const n of g.notches) n.gain.setTargetAtTime(0, ctx.currentTime, 0.05); g.used = 0; fresh(); }
+  });
+
+  function peak() { g.meter.getFloatTimeDomainData(g.wave); let p = 0; for (const x of g.wave) p = Math.max(p, Math.abs(x)); return p; }
+
+  /* ---------- howling ----------
+     The sound is split into bands of a twelfth of an octave. Howling is a peak
+     that stands alone, stays put and keeps growing, or stays loud for over a
+     second. A sung note starts at full level, and nearly always has a partner
+     an octave or a twelfth away, so it is left alone.
+     A howl gets a narrow notch, and the voice steps down a little each time. */
+  const BANDS = 70, LOW = 150;
+  function listen() {
+    g.ear.getFloatFrequencyData(g.spec);
+    const s = g.spec, hz = ctx.sampleRate / g.ear.fftSize, lev = new Float32Array(BANDS), top = new Int32Array(BANDS);
+    for (let j = 0; j < BANDS; j++) {
+      const mid = LOW * 2 ** (j / 12) / hz, lo = Math.max(1, Math.round(mid * 0.972)), hi = Math.min(s.length - 2, Math.max(lo + 1, Math.round(mid * 1.029)));
+      let k = Math.min(lo, hi);
+      for (let i = k; i <= hi; i++) if (s[i] > s[k]) k = i;
+      top[j] = k; lev[j] = Math.max(s[k], -140);
+    }
+    const at = j => j < 0 || j >= BANDS ? -140 : lev[j];
+    const crest = j => at(j) >= at(j - 1) && at(j) >= at(j + 1);
+    const side = (j, d) => { let t = 0, n = 0; for (let i = 3; i <= 8; i++) { const q = j + d * i; if (q >= 0 && q < BANDS) { t += lev[q]; n++; } } return n ? t / n : -140; };
+    const partner = j => [12, 19, -12, -19].some(d => [-1, 0, 1].some(e => crest(j + d + e) && at(j + d + e) > lev[j] - 25));
+    const run = new Float32Array(BANDS), base = new Float32Array(BANDS);
+    let hit = -1;
+    for (let j = 0; j < BANDS; j++) {
+      const alone = lev[j] > -62 && crest(j) && lev[j] - Math.max(side(j, -1), side(j, 1)) > 14 && !partner(j);
+      let p = j;
+      for (const q of [j - 1, j + 1]) if (q >= 0 && q < BANDS && g.run[q] > g.run[p]) p = q;
+      if (!alone) { run[j] = Math.max(0, g.run[j] - 1); base[j] = g.base[j]; continue; }
+      run[j] = g.run[p] + 1;
+      base[j] = run[j] > 3 ? g.base[p] : lev[j]; // measured once the note has settled
+      const loud = lev[j] > -38 && lev[j] > base[j] - 3, grows = lev[j] > base[j] + 4;
+      if ((run[j] >= 8 && grows || run[j] >= 24 && loud) && (hit < 0 || lev[j] > lev[hit])) hit = j;
+    }
+    g.run = run; g.base = base;
+    // Howling under a singing voice hides its peak. But singing has gaps between
+    // words and howling has none: loud for 1.5 s without one gap steps it down.
+    g.hot = peak() > 0.22 ? g.hot + 1 : 0;
+    if (hit < 0) { if (g.hot >= 30) { g.hot = 18; lower(0.72); } return; }
+    for (let i = hit - 2; i <= hit + 2; i++) if (i >= 0 && i < BANDS) run[i] = 0;
+    cut(top[hit] * hz, lev[hit] > -38);
+  }
+  function cut(f, loud) {
+    const t = ctx.currentTime;
+    let n = g.notches.slice(0, g.used).find(n => Math.abs(n.frequency.value - f) < Math.max(12, f * 0.03));
+    if (n) n.gain.setTargetAtTime(-32, t, 0.02);
+    else {
+      n = g.notches[g.count % g.notches.length];
+      g.used = Math.min(g.used + 1, g.notches.length); g.count++;
+      n.frequency.setValueAtTime(f, t); n.gain.setTargetAtTime(-20, t, 0.02);
+    }
+    if (loud) lower(0.86, true);
+    $('hits').textContent = 'ตัดเสียงหอนไปแล้ว ' + g.used + ' จุด';
+    told('จับเสียงหอนได้ ลดให้แล้ว');
+  }
+  function lower(by, dip) { // moving the voice slider brings the full level back
+    const t = ctx.currentTime, d = g.duck.gain;
+    g.most = Math.max(1, g.most * 0.8); // howling or too loud: boost quiet singing less
+    g.up = Math.min(g.up, g.most);
+    g.cap = Math.max(0.3, g.cap * by);
+    d.cancelScheduledValues(t);
+    if (dip) { d.setTargetAtTime(0.2 * g.cap, t, 0.02); d.setTargetAtTime(g.cap, t + 0.45, 0.2); }
+    else { d.setTargetAtTime(g.cap, t, 0.1); told('เสียงร้องดังเกิน ลดให้แล้ว'); }
+  }
+  function told(text) {
+    $('note').textContent = text;
+    clearTimeout(noteTimer); noteTimer = setTimeout(live, 2500);
+  }
+
+  setInterval(() => { if (stream && g && $('anti').checked && ctx.state === 'running') listen(); }, 50);
+  (function draw() {
+    if (stream && g) {
+      ring.style.transform = `scale(${(0.8 + Math.min(peak(), 1) * 0.3).toFixed(3)})`;
+    }
+    requestAnimationFrame(draw);
+  })();
+}
+</script>
+</body>
+</html>
